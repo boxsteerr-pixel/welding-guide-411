@@ -24,7 +24,7 @@ assert.ok(manual.safety.every(item => item.steps.length === 1));
 assert.ok(html.includes("安全销位置识别"));
 assert.equal(manifest.start_url, "./");
 assert.equal(manifest.scope, "./");
-assert.match(sw, /const CACHE_NAME = "welding-guide-411-v37"/);
+assert.match(sw, /const CACHE_NAME = "welding-guide-411-v38"/);
 assert.match(html, /class="home-return" href="\.\.\/welding-guide-home\/"/);
 assert.match(html, /id="currentTime"/);
 assert.match(html, /system-time\.js\?v=1/);
