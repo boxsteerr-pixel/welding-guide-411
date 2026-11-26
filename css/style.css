@@ -234,3 +234,6 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px s
 .safety-reminder { padding: 14px; border: 1px solid #ffe1dc; border-left: 4px solid #d94b4b; border-radius: 10px; background: #fff7f6; box-shadow: 0 6px 18px rgba(8,48,92,.08); }
 .safety-reminder h3 { margin: 0 0 8px; color: #d94b4b; font-size: 17px; }
 .safety-reminder p { margin: 0; line-height: 1.6; }
+
+/* 手顺分段保留原有换行 */
+.entry-body > p, .step-card p { white-space: pre-line; }
