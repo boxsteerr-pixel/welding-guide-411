@@ -313,7 +313,13 @@
 
   const modal = document.querySelector("#image-modal");
   const modalImage = document.querySelector("#modal-image");
+  const imageStatus = modal.querySelector(".image-modal__status");
+  const imageStatusText = imageStatus.querySelector("span");
+  const imageRetry = imageStatus.querySelector("button");
   let imageContext = null;
+  let imageRequest = null;
+  let imageRequestTimer = null;
+  let imageGeneration = 0;
   let imageHistoryClosing = false;
   let scale = 1;
   let offsetX = 0;
@@ -327,21 +333,66 @@
 
   function resetImage() { scale = 1; offsetX = 0; offsetY = 0; applyImageTransform(); }
 
+  function cancelOriginal() {
+    imageGeneration++;
+    clearTimeout(imageRequestTimer);
+    imageRequestTimer = null;
+    if (imageRequest) {
+      imageRequest.onload = null;
+      imageRequest.onerror = null;
+      imageRequest.removeAttribute("src");
+      imageRequest = null;
+    }
+  }
+
+  function loadOriginal(source) {
+    cancelOriginal();
+    const original = source.dataset.originalSrc || source.currentSrc || source.src;
+    if (!original || new URL(original, location.href).href === modalImage.src) {
+      imageStatus.hidden = true;
+      return;
+    }
+    const generation = imageGeneration;
+    imageStatus.hidden = false;
+    imageRetry.hidden = true;
+    imageStatusText.textContent = "高清原图加载中";
+    const request = new Image();
+    imageRequest = request;
+    request.decoding = "async";
+    function failed() {
+      if (generation !== imageGeneration || modal.hidden) return;
+      cancelOriginal();
+      imageStatusText.textContent = "高清原图加载失败，当前显示预览图";
+      imageRetry.hidden = false;
+    }
+    request.onerror = failed;
+    request.onload = async function () {
+      try {
+        if (typeof request.decode === "function") await request.decode();
+        if (!request.naturalWidth) throw new Error("图片解码失败");
+        if (generation !== imageGeneration || modal.hidden || imageContext?.source !== source) return;
+        clearTimeout(imageRequestTimer);
+        imageRequestTimer = null;
+        imageRequest = null;
+        modalImage.src = request.src;
+        imageStatus.hidden = true;
+      } catch (_) { failed(); }
+    };
+    imageRequestTimer = setTimeout(failed, 30000);
+    request.src = original;
+  }
+
   function openImage(source, fromHistory) {
     imageContext = { source: source, x: window.scrollX, y: window.scrollY };
     imageHistoryClosing = false;
-    // The single modal image owns its request. Closing or replacing src cancels it.
-    const original = source.dataset.originalSrc || source.src;
+    cancelOriginal();
     modalImage.decoding = "async";
-    modalImage.onerror = function () {
-      modalImage.onerror = null;
-      if (source.dataset.preview !== original) modalImage.src = source.dataset.preview;
-    };
-    modalImage.src = original;
+    modalImage.src = source.currentSrc || source.src;
     modalImage.alt = source.alt;
     modal.hidden = false;
     document.body.classList.add("modal-open");
     resetImage();
+    loadOriginal(source);
     if (!fromHistory) history.pushState({ image: true, section: state.section }, "", location.href);
     document.querySelector(".image-modal__close").focus({ preventScroll: true });
   }
@@ -354,7 +405,8 @@
     }
     modal.hidden = true;
     document.body.classList.remove("modal-open");
-    modalImage.onerror = null;
+    cancelOriginal();
+    imageStatus.hidden = true;
     modalImage.removeAttribute("src");
     resetImage();
     imageHistoryClosing = false;
@@ -369,6 +421,7 @@
   }
 
   document.querySelector(".image-modal__close").addEventListener("click", function () { closeImage(); });
+  imageRetry.addEventListener("click", function () { if (imageContext) loadOriginal(imageContext.source); });
   modal.addEventListener("click", function (event) { if (event.target === modal) closeImage(); });
   modal.querySelectorAll("[data-zoom]").forEach(function (button) {
     button.addEventListener("click", function () {

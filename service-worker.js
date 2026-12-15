@@ -1,4 +1,4 @@
-const CACHE_NAME = "welding-guide-411-293c0dc87092c858bdd5";
+const CACHE_NAME = "welding-guide-411-fcf988e4a77e876ca210";
 const CACHE_PREFIX = "welding-guide-411-";
 const APP_ROOT = new URL("./", self.location.href);
 const CORE_ASSETS = [
@@ -10,9 +10,9 @@ const CORE_ASSETS = [
   "./index.html",
   "./css/home-link.css?v=5",
   "./css/style.css",
-  "./css/style.css?v=13",
+  "./css/style.css?v=14",
   "./js/app.js",
-  "./js/app.js?v=15",
+  "./js/app.js?v=16",
   "./js/image-assets.js?v=1",
   "./assets/previews/glass-cleaning-mobile-01.webp",
   "./assets/previews/glass-cleaning-mobile-02.webp",
@@ -116,13 +116,13 @@ const DIGESTS = {
   "./js/pwa-update.js?v=3": "25de856a75f43d61277b748ff8ca337969421d93673c365438a0d7be096c227b",
   "./css/mobile-header.css?v=2": "e0762d45b14e5000cafbb14fa5a032ac27a13d5d4efca25a86a6871f1c0c502f",
   "./js/system-time.js?v=1": "5f315c2083fed287c8a52ebe48220658adfbf44891e48e9c2f8ac5181992aeb2",
-  "./": "2943de6eda047ae59fe6f3749365edaa840dae806f372614e9c92dcfd532a29a",
-  "./index.html": "2943de6eda047ae59fe6f3749365edaa840dae806f372614e9c92dcfd532a29a",
+  "./": "7d2a97778f18cbfc50cbad73db77b419cc73f65065550ed66594a8bc91667cb2",
+  "./index.html": "7d2a97778f18cbfc50cbad73db77b419cc73f65065550ed66594a8bc91667cb2",
   "./css/home-link.css?v=5": "00bbb2b3a1ba6bc42755b6341ec5feba0ed28272c117242f18a1e4583b27b9e2",
-  "./css/style.css": "27b26c869e0efcb26ecbbbc9be95a9c11d12f91f3c8a6dadd1e1cff7b25ab486",
-  "./css/style.css?v=13": "27b26c869e0efcb26ecbbbc9be95a9c11d12f91f3c8a6dadd1e1cff7b25ab486",
-  "./js/app.js": "348858f7d111a6801d5fcd82d6a3c64cfcc9ab00e103cf2e0f81efbf11762c50",
-  "./js/app.js?v=15": "348858f7d111a6801d5fcd82d6a3c64cfcc9ab00e103cf2e0f81efbf11762c50",
+  "./css/style.css": "71c0e319b8972e7d18568bbcbebbfb4bb60e163680a8a00c99a83fa29046a65e",
+  "./css/style.css?v=14": "71c0e319b8972e7d18568bbcbebbfb4bb60e163680a8a00c99a83fa29046a65e",
+  "./js/app.js": "0610ab7982a5ece7c3e54a284b286c74a3876eabf7bdad27d8db7499aee4a831",
+  "./js/app.js?v=16": "0610ab7982a5ece7c3e54a284b286c74a3876eabf7bdad27d8db7499aee4a831",
   "./js/image-assets.js?v=1": "8a3e71e7b8666df83e5d64cb28ffafcf350878f7046618ed93b684d2cec83b19",
   "./assets/previews/glass-cleaning-mobile-01.webp": "3a54c5517804c79b17f1452f0750fd4680c3fdc4a456384eceed4d0cc87384e9",
   "./assets/previews/glass-cleaning-mobile-02.webp": "b3ae7154641c4c331fbc2058290da780236723a00e0ea61dd5b2c44f2d442df2",
