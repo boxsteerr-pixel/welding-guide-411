@@ -18,6 +18,26 @@
   font-weight: 700;
 }
 .pwa-update-notice[hidden] { display: none; }
+.offline-status {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.offline-status button {
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 6px;
+  padding: 5px 9px;
+  color: #fff;
+  background: transparent;
+  font: inherit;
+}
+.offline-status button[hidden] { display: none; }
 .pwa-update-notice button {
   flex: none;
   min-height: 44px;

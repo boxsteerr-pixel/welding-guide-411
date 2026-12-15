@@ -57,6 +57,31 @@
     title.append(text(item.title || "未命名项目"));
     summary.append(title);
 
+    details.append(summary);
+    function prepare() {
+      if (!details.querySelector(".entry-body")) details.append(buildBody(item));
+    }
+    summary.addEventListener("click", prepare);
+    details.addEventListener("toggle", function () {
+      if (details.open) prepare();
+    });
+    return details;
+  }
+
+  function loadStepImage(image) {
+    if (image.hasAttribute("src")) return;
+    image.src = image.dataset.preview;
+  }
+
+  const visibleImages = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      visibleImages.unobserve(entry.target);
+      loadStepImage(entry.target);
+    });
+  }) : null;
+
+  function buildBody(item) {
     const body = document.createElement("div");
     body.className = "entry-body";
     if (item.summary) {
@@ -82,10 +107,22 @@
         if (step.text) card.append(paragraph);
         if (step.image) {
           const image = document.createElement("img");
-          image.dataset.originalSrc = step.imagePreview ? step.image : "";
-          image.src = step.imagePreview || step.image;
+          const asset = window.manualImages?.[step.image] || {};
+          if (asset.width && asset.height) {
+            image.width = asset.width;
+            image.height = asset.height;
+          }
+          image.dataset.originalSrc = step.image;
+          image.dataset.preview = asset.preview || step.imagePreview || step.image;
+          image.decoding = "async";
+          image.fetchPriority = index === 0 ? "high" : "auto";
+          image.addEventListener("error", function () {
+            if (image.getAttribute("src") !== step.image) image.src = step.image;
+          }, { once: true });
           image.alt = step.alt || step.title || item.title || "操作步骤图片";
           image.loading = "lazy";
+          if (visibleImages) visibleImages.observe(image);
+          else loadStepImage(image);
           image.addEventListener("click", function () { openImage(image); });
           const hint = document.createElement("span");
           hint.className = "image-hint";
@@ -95,8 +132,7 @@
         body.append(card);
       });
     }
-    details.append(summary, body);
-    return details;
+    return body;
   }
 
   function emptyState() {
@@ -107,11 +143,22 @@
     return JSON.stringify(item).toLocaleLowerCase("zh-CN");
   }
 
+  const entryNodes = new WeakMap();
   function renderCollection(selector, items, query) {
     const container = document.querySelector(selector);
-    container.replaceChildren();
+    const entries = items.map(function (item) {
+      if (!entryNodes.has(item)) entryNodes.set(item, buildEntry(item));
+      const entry = entryNodes.get(item);
+      entry.open = false;
+      return entry;
+    });
     const normalizedQuery = (query || "").trim().toLocaleLowerCase("zh-CN");
     const filtered = normalizedQuery ? items.filter(function (item) { return searchableText(item).includes(normalizedQuery); }) : items;
+    const visible = filtered.length === items.length ? entries : filtered.map(item => entryNodes.get(item));
+    if (!visible.length || visible.length !== container.children.length ||
+        visible.some((entry, i) => container.children[i] !== entry)) {
+      container.replaceChildren(...visible);
+    }
     if (!filtered.length) {
       container.append(emptyState());
       if (normalizedQuery) {
@@ -119,7 +166,7 @@
         container.querySelector("p").textContent = "请尝试其他关键词，或清空搜索查看全部项目。";
       }
     }
-    else filtered.forEach(function (item) { container.append(buildEntry(item)); });
+
     return filtered.length;
   }
 
@@ -230,10 +277,13 @@
       renderCollection("#fault-list", state.manual.faults);
       showSection("faults");
       const details = document.querySelectorAll("#fault-list details")[Number(entry.dataset.entryIndex)];
-      if (details) { details.open = true; details.scrollIntoView({ behavior:"smooth", block:"start" }); }
+      if (details) {
+        details.querySelector("summary").click();
+        details.scrollIntoView({ behavior:"smooth", block:"start" });
+      }
     }
     const expansion = event.target.closest("[data-expand]");
-    if (expansion) document.querySelectorAll("#fault-list details").forEach(function (entry) { entry.open = expansion.dataset.expand === "true"; });
+    if (expansion) document.querySelectorAll("#fault-list details:not([hidden])").forEach(function (entry) { entry.open = expansion.dataset.expand === "true"; });
     const navigation = event.target.closest("[data-section], [data-go]");
     if (navigation) showSection(navigation.dataset.section || navigation.dataset.go);
   });
@@ -280,14 +330,14 @@
   function openImage(source, fromHistory) {
     imageContext = { source: source, x: window.scrollX, y: window.scrollY };
     imageHistoryClosing = false;
-    modalImage.src = source.currentSrc || source.src;
-    if (source.dataset.originalSrc) {
-      const original = new Image();
-      original.onload = function () {
-        if (!modal.hidden && imageContext && imageContext.source === source) modalImage.src = original.src;
-      };
-      original.src = source.dataset.originalSrc;
-    }
+    // The single modal image owns its request. Closing or replacing src cancels it.
+    const original = source.dataset.originalSrc || source.src;
+    modalImage.decoding = "async";
+    modalImage.onerror = function () {
+      modalImage.onerror = null;
+      if (source.dataset.preview !== original) modalImage.src = source.dataset.preview;
+    };
+    modalImage.src = original;
     modalImage.alt = source.alt;
     modal.hidden = false;
     document.body.classList.add("modal-open");
@@ -304,6 +354,7 @@
     }
     modal.hidden = true;
     document.body.classList.remove("modal-open");
+    modalImage.onerror = null;
     modalImage.removeAttribute("src");
     resetImage();
     imageHistoryClosing = false;
